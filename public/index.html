@@ -647,6 +647,77 @@
       opacity: 0.85;
     }
 
+    /* ── Intro install terminal ── */
+    .install-terminal {
+      background: #07111f;
+      border: 1px solid var(--border-raised);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .install-terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--surface-raised);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .install-terminal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-raised);
+    }
+
+    .install-terminal-title {
+      margin-left: 6px;
+      font-size: 11px;
+      color: var(--subtle);
+      letter-spacing: 0.02em;
+    }
+
+    .install-terminal-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .install-terminal-cmd {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--ink-2);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .install-terminal-cmd .prompt {
+      color: var(--success);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .install-copy-btn {
+      flex-shrink: 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-raised);
+      border: 1px solid var(--border-raised);
+      border-radius: var(--radius-xs);
+      padding: 4px 11px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .install-copy-btn:hover { color: var(--ink); border-color: var(--accent); }
+    .install-copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .install-copy-btn.copied { color: var(--success); border-color: var(--success); }
+
     /* ── Footer ── */
     footer {
       padding: 28px 20px 36px;
@@ -844,11 +915,58 @@
         <span class="intro-tag">Unique owners</span>
         <span class="intro-tag">MCP Server</span>
       </div>
-      <p class="intro-strip-body" style="margin-top: 8px;">Connect AI agents to NFT Data through our <a href="https://www.nftdata.app/docs/mcp">MCP server</a>, with x402 and MPP payments on Base Mainnet. $0.002 per request</p>
+      <p class="intro-strip-body">Paid via x402 v2 on Base Mainnet or Solana Mainnet, or MPP on Base Mainnet.</p>
+      <div class="install-terminal">
+        <div class="install-terminal-bar" aria-hidden="true">
+          <span class="install-terminal-dot"></span>
+          <span class="install-terminal-dot"></span>
+          <span class="install-terminal-dot"></span>
+          <span class="install-terminal-title">Install MCP server</span>
+        </div>
+        <div class="install-terminal-body">
+          <code class="install-terminal-cmd"><span class="prompt">$</span><span id="install-cmd">npx -y nftdata-mcp</span></code>
+          <button class="install-copy-btn" id="install-copy-btn" type="button" aria-label="Copy install command">Copy</button>
+        </div>
+      </div>
       <div class="intro-strip-price">
-        <span class="price-note">Paid via x402 v2 on Base mainnet or Solana mainnet, or MPP evm/charge on Base mainnet &middot; <a href="/docs">API docs</a></span>
+        <span class="price-badge">$0.002 per request</span>
+        <span class="price-note">&middot; <a href="/docs">API docs</a></span>
       </div>
     </div>
+    <script>
+    (function () {
+      var btn = document.getElementById('install-copy-btn');
+      var cmd = document.getElementById('install-cmd');
+      if (!btn || !cmd) return;
+      btn.addEventListener('click', function () {
+        var text = cmd.textContent;
+        function onCopied() {
+          btn.textContent = 'Copied \u2713';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 2000);
+        }
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          onCopied();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onCopied).catch(fallback);
+        } else {
+          fallback();
+        }
+      });
+    })();
+    </script>
   </section>
 
   <!-- Results / Empty state -->
