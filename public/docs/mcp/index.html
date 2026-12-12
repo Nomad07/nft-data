@@ -410,6 +410,44 @@
     details[open] summary::before { transform: rotate(90deg); }
     summary:hover { color: var(--accent-hover); }
 
+    /* -- Client setup -- */
+    .client-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+
+    .jump-links a {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 11px;
+      white-space: nowrap;
+    }
+
+    .jump-links a:hover { color: var(--accent); text-decoration: none; }
+
+    .doc-steps {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card[id^="client-"] { scroll-margin-top: 16px; }
+
     /* -- Footer -- */
     footer {
       padding: 28px 20px 36px;
@@ -510,7 +548,7 @@
     <div class="doc-breadcrumb"><a href="/">NFT Data</a> / <a href="/docs">API Docs</a> / MCP Server</div>
     <h1 class="doc-title display">MCP Server</h1>
     <p class="doc-subtitle">
-      <strong style="color: var(--ink-2);">NFT Data MCP</strong> is a published MCP server that gives Claude Desktop and compatible MCP clients
+      <strong style="color: var(--ink-2);">NFT Data MCP</strong> is a published MCP server that gives Claude Desktop, Cursor, Visual Studio Code, Claude Code, Cline, Gemini CLI, OpenAI Codex, Zed and other compatible MCP clients
       access to the NFT Data API through one tool: <strong style="color: var(--ink-2);">get_collection_data</strong>.
       Each successful non-cached request is paid automatically at <strong style="color: var(--ink-2);">$0.002 in USDC</strong>
       on Base mainnet using x402 v2 (default) or MPP. No API keys or subscriptions required.
@@ -543,9 +581,26 @@
     </div>
   </section>
 
+  <!-- What is MCP -->
+  <section class="doc-section" id="what-is-mcp">
+    <h2 class="section-heading">What is MCP?</h2>
+    <div class="card">
+      <p class="doc-text" style="margin-bottom: 10px;">
+        The <strong>Model Context Protocol (MCP)</strong> is an open standard that lets AI assistants and agents connect to external tools and data sources.
+        An MCP <strong>server</strong> offers tools, and an MCP <strong>client</strong> (your AI app) can call them when you ask.
+      </p>
+      <p class="doc-text">
+        <strong>NFT Data MCP</strong> is an MCP server that adds one tool, <code>get_collection_data</code>, to your assistant.
+        To use it, add NFT Data to your client by following the setup instructions for that client below.
+        Each client is told to launch <code>npx -y nftdata-mcp</code> and is given your wallet key in <code>EVM_PRIVATE_KEY</code>.
+        Nothing else is needed: no API key and no account.
+      </p>
+    </div>
+  </section>
+
   <!-- Requirements and setup -->
   <section class="doc-section" id="setup">
-    <h2 class="section-heading">Requirements and Claude Desktop setup</h2>
+    <h2 class="section-heading">Requirements</h2>
     <div class="card">
       <p class="doc-text" style="margin-bottom: 14px;"><strong>Requirements:</strong></p>
       <table class="param-table" style="margin-bottom: 20px;">
@@ -558,22 +613,71 @@
         <tbody>
           <tr>
             <td>Node.js</td>
-            <td>Version 20 or newer</td>
+            <td>Version 20 or newer (this also provides <code>npx</code>). Check with <code>node --version</code>.</td>
           </tr>
           <tr>
             <td>MCP client</td>
-            <td>Claude Desktop or another compatible stdio MCP client</td>
+            <td>Any MCP client that can start a local (stdio) server. Setup steps for eight clients are below.</td>
           </tr>
           <tr>
             <td>Dedicated wallet</td>
             <td>A dedicated EVM wallet funded with a small USDC balance on Base mainnet. Do not use a primary wallet.</td>
           </tr>
+          <tr>
+            <td>Command</td>
+            <td><code>npx -y nftdata-mcp</code> (always the latest published version; no version is pinned)</td>
+          </tr>
+          <tr>
+            <td>Environment variable</td>
+            <td><code>EVM_PRIVATE_KEY</code> (required): the private key of your dedicated wallet, <code>0x</code> followed by 64 hexadecimal characters</td>
+          </tr>
+          <tr>
+            <td>Payment</td>
+            <td>x402 v2 by default. To use MPP instead, also set <code>NFTDATA_PAYMENT_PROTOCOL=mpp</code>. $0.002 USDC per successful non-cached request, on Base mainnet.</td>
+          </tr>
         </tbody>
       </table>
-      <p class="doc-text" style="margin-bottom: 10px;">Add the following block to your Claude Desktop config file:</p>
+      <div class="payment-note">
+        <strong>Protect your private key.</strong>
+        Create a new wallet just for NFT Data and put only a small amount of USDC on Base mainnet in it.
+        Never use a wallet that holds significant funds, never paste the key into a chat with an AI assistant or anywhere else you do not control,
+        and never commit it to a repository. Some clients can save configuration inside a project folder that you might share or commit.
+        The examples below use a personal, user-level configuration for that reason. Replace <code>YOUR_EVM_PRIVATE_KEY</code> with your own key
+        only on your own machine.
+      </div>
+    </div>
+  </section>
+
+  <!-- Client setup -->
+  <section class="doc-section" id="clients">
+    <h2 class="section-heading">Connect your AI client</h2>
+    <p class="doc-text">
+      Pick your client. Every example runs <code>npx -y nftdata-mcp</code> and passes <code>EVM_PRIVATE_KEY</code> to it.
+      The server communicates over stdio and is started by the client; running it by hand in a terminal prints nothing and just waits for a client.
+      The instructions below were checked against each client's official documentation. Menus and file formats can change between client versions, so if something looks different, follow the linked official page.
+    </p>
+    <div class="jump-links">
+      <a href="#client-claude-desktop">Claude Desktop</a>
+      <a href="#client-cursor">Cursor</a>
+      <a href="#client-vscode">Visual Studio Code</a>
+      <a href="#client-claude-code">Claude Code</a>
+      <a href="#client-cline">Cline</a>
+      <a href="#client-gemini-cli">Gemini CLI</a>
+      <a href="#client-codex">OpenAI Codex</a>
+      <a href="#client-zed">Zed</a>
+      <a href="#client-other">Other clients</a>
+    </div>
+
+    <!-- Claude Desktop -->
+    <div class="card" id="client-claude-desktop">
+      <h3 class="client-title">Claude Desktop</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Open <strong>Settings</strong>, then the <strong>Developer</strong> tab, then click <strong>Edit Config</strong>. This opens the configuration file, which is also at:
+      </p>
       <p class="doc-text" style="margin-bottom: 6px;">
         macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code><br>
-        Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>
+        Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code><br>
+        Linux: <code>~/.config/Claude/claude_desktop_config.json</code>
       </p>
       <div class="code-block" style="margin-top: 12px; margin-bottom: 14px;">
         <div class="code-block-label">claude_desktop_config.json</div>
@@ -581,7 +685,7 @@
   "mcpServers": {
     "nftdata": {
       "command": "npx",
-      "args": ["-y", "nftdata-mcp@1.1.0"],
+      "args": ["-y", "nftdata-mcp"],
       "env": {
         "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
       }
@@ -590,14 +694,384 @@
 }</pre>
       </div>
       <p class="doc-text" style="margin-bottom: 8px;">
+        If the file already has an <code>mcpServers</code> block, add the <code>nftdata</code> entry inside it instead of creating a second block.
         Replace <code>YOUR_EVM_PRIVATE_KEY</code> with the private key of your dedicated wallet
         (<code>0x</code> followed by 64 hexadecimal characters). Store this value only in the config file on your own machine.
         Never share it in chat or paste it anywhere else.
       </p>
-      <p class="doc-text">
-        After saving, fully restart Claude Desktop. The server communicates over <strong>stdio</strong> and is launched
-        automatically by the client. Running it manually from a terminal shows no output; it waits for an MCP client to connect.
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Save the file, then completely quit and reopen Claude Desktop (closing the window is not enough).
+        In the message box, click <strong>Add files, connectors, and more</strong>, hover over <strong>Connectors</strong>, and choose <strong>Manage connectors</strong>.
+        <code>nftdata</code> should be listed with the <code>get_collection_data</code> tool.
       </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Windows.</strong> Use the <code>%APPDATA%</code> path above and write any backslashes in JSON as <code>\\</code>.
+        If the server fails to load and its log mentions <code>${APPDATA}</code>, add your expanded roaming folder to the <code>env</code> block, for example
+        <code>"APPDATA": "C:\\Users\\YourName\\AppData\\Roaming"</code>. If <code>npx</code> still fails, make sure npm is installed globally (<code>%APPDATA%\npm</code> exists);
+        Anthropic's guide suggests <code>npm install -g npm</code> if it does not. Logs are in <code>%APPDATA%\Claude\logs</code>.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io: Connect to local MCP servers</a></p>
+    </div>
+
+    <!-- Cursor -->
+    <div class="card" id="client-cursor">
+      <h3 class="client-title">Cursor</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Cursor reads an <code>mcp.json</code> file. For a personal setup that works in every project, use the global file in your home folder:
+      </p>
+      <p class="doc-text" style="margin-bottom: 6px;">
+        macOS / Linux: <code>~/.cursor/mcp.json</code><br>
+        Windows: <code>.cursor\mcp.json</code> inside your user folder (for example <code>C:\Users\YourName\.cursor\mcp.json</code>)
+      </p>
+      <div class="code-block" style="margin-top: 12px; margin-bottom: 14px;">
+        <div class="code-block-label">~/.cursor/mcp.json</div>
+        <pre>{
+  "mcpServers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      }
+    }
+  }
+}</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        Cursor also supports a project file, <code>.cursor/mcp.json</code>. Do not put the key in that file if the project is shared or committed.
+        In a project file, reference a variable from your own environment instead: <code>"EVM_PRIVATE_KEY": "${env:EVM_PRIVATE_KEY}"</code>.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Save the file and restart Cursor. Open Cursor's MCP server list and confirm that <code>nftdata</code> is present and switched on
+        (Cursor's documentation describes an on/off toggle for each server), then ask the assistant to use NFT Data.
+        MCP logs are available from the Output panel (<code>Ctrl+Shift+U</code> on Windows and Linux, <code>Cmd+Shift+U</code> on macOS).
+      </p>
+      <p class="doc-text">Official guide: <a href="https://cursor.com/docs/context/mcp" target="_blank" rel="noopener noreferrer">cursor.com/docs/context/mcp</a></p>
+    </div>
+
+    <!-- VS Code -->
+    <div class="card" id="client-vscode">
+      <h3 class="client-title">Visual Studio Code</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        VS Code's current documentation configures MCP for the <strong>Copilot</strong> harness with a portable <code>mcpServers</code> file.
+        For a personal setup, create or edit this file (create the <code>.copilot</code> folder if needed):
+      </p>
+      <p class="doc-text" style="margin-bottom: 6px;">
+        macOS / Linux: <code>~/.copilot/mcp-config.json</code><br>
+        Windows: <code>.copilot\mcp-config.json</code> inside your user folder (for example <code>C:\Users\YourName\.copilot\mcp-config.json</code>)
+      </p>
+      <div class="code-block" style="margin-top: 12px; margin-bottom: 14px;">
+        <div class="code-block-label">~/.copilot/mcp-config.json</div>
+        <pre>{
+  "mcpServers": {
+    "nftdata": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      },
+      "tools": ["*"]
+    }
+  }
+}</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        You can also add it from the UI: select the <strong>Copilot</strong> harness in a chat session, run <strong>Chat: Open Customizations</strong> from the Command Palette, open <strong>MCP Servers</strong>,
+        choose <strong>Add Server</strong>, pick <strong>Command (stdio)</strong>, enter <code>npx -y nftdata-mcp</code>, and choose <strong>Global</strong> then <strong>Copilot Global</strong>.
+        Then add <code>EVM_PRIVATE_KEY</code> in the server's environment settings.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        To share a server with your team, VS Code supports a workspace-root <code>.mcp.json</code> in the same format. Never put the key in that file.
+        Use a reference instead, <code>"EVM_PRIVATE_KEY": "${EVM_PRIVATE_KEY}"</code>, and set the variable in your own environment (VS Code's documentation notes that the braced form is required).
+      </p>
+      <details>
+        <summary>Older VS Code setup: <code>.vscode/mcp.json</code> (deprecated Local harness)</summary>
+        <p class="doc-text" style="margin: 10px 0;">
+          VS Code's documentation says this editor-managed format belongs to the deprecated Local harness, which is scheduled for removal in February 2027. Use the setup above for new configurations.
+          If you still use it, this format asks for the key when the server first starts and stores it securely instead of writing it into the file:
+        </p>
+        <div class="code-block">
+          <div class="code-block-label">.vscode/mcp.json</div>
+          <pre>{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "evm-private-key",
+      "description": "NFT Data wallet private key (dedicated wallet)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "nftdata": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "${input:evm-private-key}"
+      }
+    }
+  }
+}</pre>
+        </div>
+      </details>
+      <p class="doc-text" style="margin-top: 12px; margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Save the file and reload the window (Command Palette, then <strong>Developer: Reload Window</strong>), or restart VS Code. Run <strong>Chat: Open Customizations</strong>, open <strong>MCP Servers</strong>,
+        and confirm <code>nftdata</code> is listed and running. Then ask Copilot to use NFT Data and expand the tool call in the conversation to confirm it used <code>get_collection_data</code>.
+        VS Code's documentation notes that a plausible answer without a tool call does not prove the connection.
+      </p>
+      <p class="doc-text">Official guides: <a href="https://code.visualstudio.com/docs/agent-customization/mcp-servers" target="_blank" rel="noopener noreferrer">Add MCP servers</a> and <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration" target="_blank" rel="noopener noreferrer">MCP configuration reference</a></p>
+    </div>
+
+    <!-- Claude Code -->
+    <div class="card" id="client-claude-code">
+      <h3 class="client-title">Claude Code</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Run this single command in your terminal. Everything after <code>--</code> is the command that starts the server. <code>--scope user</code> makes NFT Data available in all your projects and keeps the key in your private Claude Code configuration (<code>~/.claude.json</code>), not in a file you would commit.
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">macOS, Linux, Windows PowerShell and cmd</div>
+        <pre>claude mcp add --scope user --env EVM_PRIVATE_KEY=YOUR_EVM_PRIVATE_KEY --transport stdio nftdata -- npx -y nftdata-mcp</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        Keep <code>--transport stdio</code> between <code>--env</code> and the server name: Claude Code's documentation warns that a server name placed directly after <code>--env</code> is read as another variable.
+        Do not use <code>--scope project</code> for this command: it writes to a <code>.mcp.json</code> file that is meant to be committed and shared. (Without <code>--scope</code>, the server is stored privately but only loads in the project where you added it.)
+        Typing the key into a command can leave it in your shell history, so clear that entry afterwards if the history is shared or backed up.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Claude Code prints an <code>Added ...</code> line when the configuration is written. Run <code>claude mcp get nftdata</code> (or <code>claude mcp list</code>) and look for <code>Connected</code>.
+        Then start a new session with <code>claude</code>, type <code>/mcp</code> to see the server and its tools, and ask Claude to use NFT Data.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Windows.</strong> The command is the same in PowerShell and cmd. Write it on one line, as above.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener noreferrer">code.claude.com/docs/en/mcp</a></p>
+    </div>
+
+    <!-- Cline -->
+    <div class="card" id="client-cline">
+      <h3 class="client-title">Cline</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        In the Cline panel, click the <strong>MCP Servers</strong> icon, open the <strong>Configure</strong> tab, and click <strong>Configure MCP Servers</strong>.
+        This opens Cline's MCP settings JSON, where servers go under <code>mcpServers</code>.
+        The Cline command-line tool keeps the same format in <code>~/.cline/data/settings/cline_mcp_settings.json</code> (in your user folder on Windows).
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">cline_mcp_settings.json</div>
+        <pre>{
+  "mcpServers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        Leave <code>autoApprove</code> empty so that you approve each paid request. Cline's documentation recommends limiting auto-approval to safe tools.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Save the file. Cline's MCP settings let you restart a server, so use that, or reload your editor. Open <strong>MCP Servers</strong> and confirm that <code>nftdata</code> is enabled and shows <code>get_collection_data</code>,
+        then ask Cline to use NFT Data.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://docs.cline.bot/mcp/configuring-mcp-servers" target="_blank" rel="noopener noreferrer">docs.cline.bot/mcp/configuring-mcp-servers</a></p>
+    </div>
+
+    <!-- Gemini CLI -->
+    <div class="card" id="client-gemini-cli">
+      <h3 class="client-title">Gemini CLI</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Add the server to your user settings with one command. <code>-s user</code> matters: the default scope is <code>project</code>, which writes to a <code>.gemini/settings.json</code> file inside the project folder.
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">macOS, Linux, Windows PowerShell and cmd</div>
+        <pre>gemini mcp add -s user -e EVM_PRIVATE_KEY=YOUR_EVM_PRIVATE_KEY nftdata npx -- -y nftdata-mcp</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Or edit the user settings file yourself, <code>~/.gemini/settings.json</code> (the <code>.gemini</code> folder in your user folder on Windows), and add:
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">~/.gemini/settings.json</div>
+        <pre>{
+  "mcpServers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      }
+    }
+  }
+}</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        Gemini CLI removes variables whose names look sensitive (such as ones containing <code>KEY</code>) from the environment it passes on, but it does pass variables that you list in a server's <code>env</code> block, so keep <code>EVM_PRIVATE_KEY</code> there.
+        To keep the key out of the file, set <code>"EVM_PRIVATE_KEY": "$EVM_PRIVATE_KEY"</code> and define that variable in your own shell (on Windows, <code>%EVM_PRIVATE_KEY%</code> also works).
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Start a new <code>gemini</code> session. Run <code>gemini mcp list</code> in your shell, or type <code>/mcp</code> inside Gemini CLI, and check that <code>nftdata</code> shows <code>CONNECTED</code> with <code>get_collection_data</code> listed.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md" target="_blank" rel="noopener noreferrer">Gemini CLI: MCP servers</a></p>
+    </div>
+
+    <!-- OpenAI Codex -->
+    <div class="card" id="client-codex">
+      <h3 class="client-title">OpenAI Codex</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Codex stores MCP servers in <code>~/.codex/config.toml</code> (the <code>.codex</code> folder in your user folder on Windows). The Codex CLI, the IDE extension and the ChatGPT desktop app share this file.
+        Add the server with one command:
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">macOS, Linux, Windows PowerShell and cmd</div>
+        <pre>codex mcp add nftdata --env EVM_PRIVATE_KEY=YOUR_EVM_PRIVATE_KEY -- npx -y nftdata-mcp</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 10px;">Or add this table to <code>config.toml</code> yourself:</p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">~/.codex/config.toml</div>
+        <pre>[mcp_servers.nftdata]
+command = "npx"
+args = ["-y", "nftdata-mcp"]
+
+[mcp_servers.nftdata.env]
+EVM_PRIVATE_KEY = "YOUR_EVM_PRIVATE_KEY"</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        Codex can also scope servers to a project with <code>.codex/config.toml</code>. Do not put the key in a project file that is shared or committed.
+        To keep the key out of any file, use <code>env_vars = ["EVM_PRIVATE_KEY"]</code> instead of the <code>env</code> table. That forwards the variable from your own environment.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Start a new Codex session (restart the IDE extension or desktop app if you use those). Run <code>codex mcp list</code> in your shell, or type <code>/mcp</code> in the Codex terminal interface, and confirm that <code>nftdata</code> is listed.
+        Codex waits 10 seconds for a server to start by default; the first run of <code>npx</code> downloads the package, so if it times out, try again or raise <code>startup_timeout_sec</code> for the server.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://developers.openai.com/codex/mcp" target="_blank" rel="noopener noreferrer">developers.openai.com/codex/mcp</a></p>
+    </div>
+
+    <!-- Zed -->
+    <div class="card" id="client-zed">
+      <h3 class="client-title">Zed</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Zed calls MCP servers <strong>context servers</strong>. Open your settings file with the <code>zed: open settings file</code> action in the Command Palette
+        (this works the same on macOS, Linux and Windows) and add the following. If a <code>context_servers</code> block already exists, add the <code>nftdata</code> entry inside it.
+      </p>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <div class="code-block-label">Zed settings.json</div>
+        <pre>{
+  "context_servers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      }
+    }
+  }
+}</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        You can also use <strong>Settings, AI, MCP Servers</strong>, then <strong>Add Server</strong> and <strong>Add Local Server</strong>, which writes the same entry for you.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        <strong>Restart and verify.</strong> Save the file. If the server does not start, restart Zed. In <strong>Settings, AI, MCP Servers</strong>, the dot next to <code>nftdata</code> should be green and its tooltip should say &ldquo;Server is active&rdquo;.
+        Then open the Agent Panel and ask it to use NFT Data by name. Zed's documentation notes that naming the server helps the model pick its tools.
+      </p>
+      <p class="doc-text">Official guide: <a href="https://zed.dev/docs/ai/mcp" target="_blank" rel="noopener noreferrer">zed.dev/docs/ai/mcp</a></p>
+    </div>
+
+    <!-- Universal compatibility -->
+    <div class="card" id="client-other">
+      <h3 class="client-title">Other MCP clients</h3>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        The list above is not exhaustive. Any other application, assistant, or agent that supports standard MCP stdio connections works the same way: launch <code>npx</code> with the arguments <code>-y nftdata-mcp</code> and pass <code>EVM_PRIVATE_KEY</code> in the process environment. Clients that only accept remote HTTP MCP URLs cannot connect to this server.
+      </p>
+      <p class="doc-text">
+        In short, every client needs the same three things: the command <code>npx</code>, the arguments <code>-y</code> and <code>nftdata-mcp</code>, and the environment variable <code>EVM_PRIVATE_KEY</code>.
+        Look in your client's MCP documentation for where those three values go. To pay with MPP instead of x402, add <code>NFTDATA_PAYMENT_PROTOCOL=mpp</code> next to <code>EVM_PRIVATE_KEY</code> in the same place.
+      </p>
+    </div>
+  </section>
+
+  <!-- MCP Inspector -->
+  <section class="doc-section" id="inspector">
+    <h2 class="section-heading">Test with MCP Inspector</h2>
+    <div class="card">
+      <p class="doc-text" style="margin-bottom: 12px;">
+        The <a href="https://modelcontextprotocol.io/docs/tools/inspector" target="_blank" rel="noopener noreferrer">MCP Inspector</a> is the reference developer tool for testing MCP servers.
+        It is not an AI assistant: it lets you start the server yourself and confirm that its tools are available, without involving a model.
+        Use it to check your setup before (or instead of) configuring an AI client. It runs through <code>npx</code> and has its own Node.js requirement, so check the Inspector's documentation if it refuses to start.
+      </p>
+      <p class="doc-text" style="margin-bottom: 8px;"><strong>Option 1: browser interface</strong></p>
+      <ol class="doc-steps" style="margin-bottom: 16px;">
+        <li class="doc-text">Start the Inspector with no target. It prints a URL and opens it in your browser:
+          <div class="code-block" style="margin-top: 8px;"><pre>npx @modelcontextprotocol/inspector</pre></div>
+        </li>
+        <li class="doc-text">On the <strong>Servers</strong> screen, add a new stdio server with these values (field labels can differ slightly between Inspector versions):
+          <table class="param-table" style="margin-top: 8px;">
+            <tbody>
+              <tr><td>Command</td><td><code>npx</code></td></tr>
+              <tr><td>Arguments</td><td><code>-y nftdata-mcp</code></td></tr>
+              <tr><td>Environment</td><td><code>EVM_PRIVATE_KEY</code> = your dedicated wallet's private key</td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li class="doc-text">Connect to the server. Its connection state should change to connected.</li>
+        <li class="doc-text">Open the <strong>Tools</strong> tab. <code>get_collection_data</code> should be listed, with its input schema shown as a form. A server that shows no tools did not start correctly: open the <strong>Console</strong> tab to read the server's error output.</li>
+      </ol>
+      <p class="doc-text" style="margin-bottom: 8px;"><strong>Option 2: command line check</strong></p>
+      <p class="doc-text" style="margin-bottom: 10px;">
+        Save a file named <code>nftdata-inspector.json</code> in a private folder that is <strong>not</strong> inside a repository, then ask the Inspector to list the server's tools:
+      </p>
+      <div class="code-block" style="margin-bottom: 10px;">
+        <div class="code-block-label">nftdata-inspector.json</div>
+        <pre>{
+  "mcpServers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      }
+    }
+  }
+}</pre>
+      </div>
+      <div class="code-block" style="margin-bottom: 14px;">
+        <pre>npx @modelcontextprotocol/inspector --cli --config ./nftdata-inspector.json --server nftdata --method tools/list</pre>
+      </div>
+      <p class="doc-text" style="margin-bottom: 8px;">
+        The output should include a tool named <code>get_collection_data</code>.
+        Listing tools does not look up a collection, so it does not make a paid request. Only an actual call to <code>get_collection_data</code> does, at $0.002 USDC for a non-cached result.
+      </p>
+      <p class="doc-text">
+        The Inspector keeps stdio environment values in your operating system's keychain when one is available, and otherwise in a local file in your home folder.
+        Use only your dedicated wallet's key here, and delete <code>nftdata-inspector.json</code> when you are done testing.
+      </p>
+    </div>
+  </section>
+
+  <!-- First query -->
+  <section class="doc-section" id="first-query">
+    <h2 class="section-heading">Your first query</h2>
+    <div class="card">
+      <ol class="doc-steps">
+        <li class="doc-text"><strong>Confirm NFT Data is connected.</strong> Restart your AI client if you have not already, then check that <code>nftdata</code> is listed as connected with the <code>get_collection_data</code> tool, as described in your client's section above.</li>
+        <li class="doc-text"><strong>Ask the assistant to use NFT Data.</strong> Open a new conversation and name the server explicitly, so the assistant picks the right one when several MCP servers are configured:
+          <div class="code-block" style="margin-top: 8px;"><pre>Use the NFT Data MCP server</pre></div>
+        </li>
+        <li class="doc-text"><strong>Call <code>get_collection_data</code> with a collection slug.</strong> A slug is the last part of an OpenSea collection address, for example <code>azuki</code> in <code>opensea.io/collection/azuki</code>. When the assistant asks for a slug, enter an existing OpenSea collection slug, for example:
+          <div class="code-block" style="margin-top: 8px;"><pre>azuki</pre></div>
+          This is just an example. You can use the slug of any OpenSea collection. You can also ask in one message:
+          <div class="code-block" style="margin-top: 8px;"><pre>Use the NFT Data MCP server to get_collection_data for azuki</pre></div>
+          The tool receives <code>{ "collection": "azuki" }</code> and returns the fields listed in <a href="#data">Available data</a>.
+        </li>
+        <li class="doc-text"><strong>Understand the cost.</strong> Each successful non-cached request costs <strong>$0.002 USDC</strong>, paid automatically from your dedicated wallet on Base mainnet. Repeating the same slug within five minutes is served from the cache and is free.
+          Your client may ask you to approve the tool call first; that is normal.</li>
+        <li class="doc-text">Continue with natural follow-up questions. If the NFT Data server is not selected, ask the assistant explicitly to use it.</li>
+      </ol>
     </div>
   </section>
 
@@ -650,24 +1124,6 @@
     </div>
   </section>
 
-  <!-- First query -->
-  <section class="doc-section" id="first-query">
-    <h2 class="section-heading">First query</h2>
-    <div class="card">
-      <p class="doc-text" style="margin-bottom: 12px;">After restarting Claude Desktop:</p>
-      <ol style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
-        <li class="doc-text">Open a new conversation.</li>
-        <li class="doc-text">Start with an explicit request to make sure Claude selects the right server when multiple MCP servers are configured:
-          <div class="code-block" style="margin-top: 8px;"><pre>Use the NFT Data MCP server</pre></div>
-        </li>
-        <li class="doc-text">When Claude asks for a collection slug, enter an existing OpenSea collection slug, for example:
-          <div class="code-block" style="margin-top: 8px;"><pre>azuki</pre></div>
-          This is just an example. You can use the slug of any OpenSea collection.
-        </li>
-        <li class="doc-text">Continue with natural follow-up questions. If the NFT Data server is not selected, ask Claude explicitly to use it.</li>
-      </ol>
-    </div>
-  </section>
 
   <!-- Available data -->
   <section class="doc-section" id="data">
@@ -887,7 +1343,7 @@
           <span class="status-desc"><strong>Use a dedicated wallet.</strong> Fund it with only a small USDC balance on Base mainnet. Never use a primary wallet or one holding significant funds.</span>
         </div>
         <div class="status-item">
-          <span class="status-desc"><strong>Protect <code>EVM_PRIVATE_KEY</code>.</strong> Store it only in the Claude Desktop config file on your own machine. Never share it, paste it into chat, or commit it to version control.</span>
+          <span class="status-desc"><strong>Protect <code>EVM_PRIVATE_KEY</code>.</strong> Store it only in your MCP client's configuration on your own machine, in a user-level file rather than a project file that could be shared. Never share it, paste it into chat, or commit it to version control.</span>
         </div>
         <div class="status-item">
           <span class="status-desc"><strong>Challenge validation.</strong> In both x402 and MPP modes, the server validates the recipient address, token, network, scheme or method, and exact amount before signing any payment. Mismatched challenges are rejected.</span>
@@ -932,7 +1388,7 @@
     <div class="card">
       <div class="status-row">
         <div class="status-item">
-          <span class="status-desc"><strong>Server does not appear in Claude Desktop.</strong> Verify the config file path, check for JSON syntax errors, and fully restart Claude Desktop.</span>
+          <span class="status-desc"><strong>Server does not appear in your client.</strong> Verify the config file path or command for your client (see <a href="#clients">Connect your AI client</a>), check for JSON or TOML syntax errors, and fully restart the client. For Claude Desktop, quit the app completely and reopen it.</span>
         </div>
         <div class="status-item">
           <span class="status-desc"><strong><code>EVM_PRIVATE_KEY</code> is missing or malformed.</strong> The key must be <code>0x</code> followed by exactly 64 hexadecimal characters. Check for extra whitespace or a missing <code>0x</code> prefix.</span>
@@ -941,7 +1397,7 @@
           <span class="status-desc"><strong>Server fails at startup after setting <code>NFTDATA_PAYMENT_PROTOCOL</code>.</strong> Only <code>x402</code> or <code>mpp</code> are accepted, or leave it unset or empty for x402. Values such as <code>auto</code> or <code>x402,mpp</code> stop startup with an error.</span>
         </div>
         <div class="status-item">
-          <span class="status-desc"><strong>Request limit reached.</strong> The session has reached <code>NFTDATA_MAX_REQUESTS</code>. Restart Claude Desktop to reset the counter, or increase the limit by setting a higher value in the config <code>env</code> block.</span>
+          <span class="status-desc"><strong>Request limit reached.</strong> The session has reached <code>NFTDATA_MAX_REQUESTS</code>. Restart your MCP client to reset the counter, or increase the limit by setting a higher value in the server's <code>env</code> configuration.</span>
         </div>
         <div class="status-item">
           <span class="status-desc"><strong>Request timed out.</strong> A payment may have been signed before the timeout occurred. The server does not retry automatically.</span>
