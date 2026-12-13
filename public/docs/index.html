@@ -478,290 +478,270 @@
     }
 
 
-    /* ── Documentation layout: sidebar navigation ── */
-    .docs-shell {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      flex: 1;
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      align-items: start;
-    }
+    /* ── Documentation layout: fixed sidebar + independent content scroll ── */
+    .ndoc-root { min-height: 100dvh; display: flex; flex-direction: column; }
 
-    .docs-shell .page {
-      max-width: 880px;
-      margin: 0;
-      padding: 48px 40px 60px;
-      min-width: 0;
-    }
-
-    .docs-sidebar {
+    .ndoc-top {
       position: sticky;
       top: 0;
-      height: 100dvh;
-      overflow-y: auto;
-      padding: 28px 18px 32px 24px;
-      border-right: 1px solid var(--border);
+      z-index: 40;
+      background: rgba(10, 22, 40, 0.82);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ndoc-top-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
       display: flex;
-      flex-direction: column;
-      gap: 22px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
     }
 
-    .docs-brand {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+    .ndoc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       color: var(--ink);
+      flex-shrink: 0;
     }
 
-    .docs-brand:hover { color: var(--accent); text-decoration: none; }
+    .ndoc-brand:hover { color: var(--ink); text-decoration: none; }
+    .ndoc-brand img { width: 24px; height: 24px; border-radius: 6px; display: block; }
 
-    .docs-nav-group { display: flex; flex-direction: column; gap: 6px; }
-
-    .docs-nav-group + .docs-nav-group {
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+    .ndoc-brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
     }
 
-    .docs-nav-group-title {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--subtle);
-      letter-spacing: 0.1em;
+    .ndoc-brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      padding: 0 10px 4px;
-    }
-
-    a.docs-nav-group-title:hover { color: var(--accent); text-decoration: none; }
-
-    .docs-nav-list,
-    .docs-nav-sublist { list-style: none; display: flex; flex-direction: column; gap: 1px; }
-
-    .docs-nav-sublist { margin: 2px 0 4px 12px; border-left: 1px solid var(--border); }
-
-    .docs-nav-list a {
-      display: block;
-      font-size: 13.5px;
-      line-height: 1.35;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: var(--radius-xs);
-    }
-
-    .docs-nav-sublist a { font-size: 12.5px; padding: 4px 10px; color: var(--subtle); }
-
-    .docs-nav-list a:hover { color: var(--ink); background: var(--surface-raised); text-decoration: none; }
-
-    .docs-nav-list a.is-active {
       color: var(--accent);
       background: var(--accent-dim);
-      font-weight: 600;
+      border: 1px solid rgba(110, 168, 216, 0.32);
+      border-radius: 100px;
+      padding: 2px 8px;
     }
 
-    .docs-nav-sublist a.is-active { background: transparent; color: var(--accent); }
+    .ndoc-nav { display: flex; align-items: center; gap: 4px; }
 
-    .docs-nav-list a:focus-visible,
-    .docs-menu-btn:focus-visible,
-    .docs-pager a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    .doc-section[hidden], .doc-header[hidden] { display: none; }
-
-    .doc-section[id], .doc-section [id] { scroll-margin-top: 76px; }
-
-    /* previous / next */
-    .docs-pager {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: -8px;
-    }
-
-    .docs-pager a {
-      display: flex;
-      flex-direction: column;
+    .ndoc-nav a {
+      display: inline-flex;
+      align-items: center;
       gap: 3px;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border-raised);
-      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--ink-2);
-      font-size: 14px;
-      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: color 0.12s, background-color 0.12s;
     }
 
-    .docs-pager a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-    .docs-pager a small { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
-    .docs-pager .docs-pager-next { grid-column: 2; text-align: right; }
-    .docs-pager .docs-pager-prev { grid-column: 1; }
+    .ndoc-nav a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); text-decoration: none; }
+    .ndoc-nav a.is-active { color: var(--accent); background: var(--accent-dim); border-color: rgba(110, 168, 216, 0.32); }
 
-    /* mobile navigation */
-    .docs-mobilebar { display: none; }
-    .docs-backdrop { display: none; }
+    .ndoc-shell { flex: 1 1 auto; min-height: 0; display: block; }
 
-    @media (max-width: 900px) {
-      .docs-shell { display: block; }
-      .docs-shell .page { padding: 28px 18px 40px; }
+    /* sidebar (desktop) */
+    .ndoc-side { display: none; }
 
-      .docs-mobilebar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
-        background: var(--bg-mid);
-        border-bottom: 1px solid var(--border-raised);
-      }
+    .ndoc-side-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin: 0 0 8px 10px;
+    }
 
-      .docs-menu-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-family: 'DM Sans', sans-serif;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--ink-2);
-        background: var(--surface-raised);
-        border: 1px solid var(--border-raised);
-        border-radius: var(--radius-xs);
-        padding: 6px 12px;
-        cursor: pointer;
-        flex-shrink: 0;
-      }
+    .ndoc-list,
+    .ndoc-sublist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+    .ndoc-sublist { margin: 1px 0 4px; padding-left: 12px; }
 
-      .docs-burger,
-      .docs-burger::before,
-      .docs-burger::after {
+    .ndoc-side-link {
+      display: block;
+      padding: 5px 10px;
+      border-left: 2px solid var(--border);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--subtle);
+      transition: color 0.12s;
+    }
+
+    .ndoc-side-link:hover { color: var(--ink); text-decoration: none; }
+    .ndoc-side-link.is-active { color: var(--accent); border-left-color: var(--accent); }
+    .ndoc-side-sub { font-size: 12.5px; }
+
+    .ndoc-brand:focus-visible,
+    .ndoc-nav a:focus-visible,
+    .ndoc-side-link:focus-visible,
+    .ndoc-mobile-toc summary:focus-visible { outline: 2px solid rgba(110, 168, 216, 0.5); outline-offset: 2px; border-radius: 6px; }
+
+    .ndoc-pane { min-width: 0; }
+    .ndoc-pane:focus-visible { outline: 2px solid rgba(110, 168, 216, 0.45); outline-offset: -2px; }
+
+    .ndoc-pane .page {
+      flex: none;
+      max-width: 860px;
+      margin: 0;
+      padding: 32px 0 28px;
+    }
+
+    /* mobile: collapsible "On this page" */
+    .ndoc-mobile-toc {
+      position: sticky;
+      top: var(--ndoc-top-h, 56px);
+      z-index: 30;
+      background: rgba(10, 22, 40, 0.92);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ndoc-mobile-toc summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      min-height: 44px;
+    }
+
+    .ndoc-mobile-toc summary::-webkit-details-marker { display: none; }
+    .ndoc-mobile-toc summary::before { content: none; }
+    .ndoc-mobile-toc[open] summary { border-bottom: 1px solid var(--border); }
+    .ndoc-toc-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ndoc-toc-label span { color: var(--subtle); font-weight: 500; }
+
+    .ndoc-chevron {
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--subtle);
+      border-bottom: 2px solid var(--subtle);
+      transform: rotate(45deg);
+      margin-right: 3px;
+      flex-shrink: 0;
+      transition: transform 0.15s;
+    }
+
+    .ndoc-mobile-toc[open] .ndoc-chevron { transform: rotate(-135deg); }
+
+    .ndoc-mobile-body {
+      padding: 10px 20px 14px;
+      max-height: calc(100dvh - var(--ndoc-top-h, 56px) - 56px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .ndoc-pane [id] { scroll-margin-top: 120px; }
+    .ndoc-pane .page { padding-left: 20px; padding-right: 20px; }
+
+    @media (max-width: 640px) {
+      .ndoc-top-inner { flex-wrap: wrap; justify-content: flex-start; row-gap: 0; padding: 6px 16px; min-height: 0; }
+      .ndoc-brand { min-height: 38px; }
+      .ndoc-nav { flex-wrap: wrap; margin-left: -11px; }
+      .ndoc-mobile-toc summary, .ndoc-mobile-body { padding-left: 16px; padding-right: 16px; }
+      .ndoc-pane .page { padding-left: 16px; padding-right: 16px; padding-top: 22px; }
+    }
+
+    /* desktop: viewport-height shell, sidebar and content scroll independently */
+    @media (min-width: 960px) {
+      html, body { height: 100%; overflow: hidden; }
+      .ndoc-root { height: 100dvh; min-height: 0; overflow: hidden; }
+      .ndoc-top { position: relative; flex-shrink: 0; }
+      .ndoc-shell { display: flex; align-items: stretch; width: 100%; }
+
+      .ndoc-side {
         display: block;
-        width: 14px;
-        height: 2px;
-        background: currentColor;
-        border-radius: 1px;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        width: calc(280px + max(0px, 50vw - 560px));
+        padding: 28px 28px 28px max(20px, 50vw - 540px);
       }
 
-      .docs-burger { position: relative; }
-      .docs-burger::before, .docs-burger::after { content: ''; position: absolute; left: 0; }
-      .docs-burger::before { top: -5px; }
-      .docs-burger::after { top: 5px; }
+      .ndoc-side::-webkit-scrollbar { display: none; }
 
-      .docs-mobile-current {
-        font-size: 13px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
+      .ndoc-pane {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 20px;
       }
 
-      .docs-sidebar {
-        position: fixed;
-        z-index: 50;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        height: auto;
-        width: min(310px, 86vw);
-        background: var(--bg-mid);
-        border-right: 1px solid var(--border-raised);
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-        transform: translateX(-105%);
-        visibility: hidden;
-        transition: transform 0.2s ease, visibility 0s linear 0.2s;
-      }
-
-      .docs-nav-open .docs-sidebar {
-        transform: none;
-        visibility: visible;
-        transition: transform 0.2s ease;
-      }
-
-      .docs-nav-open .docs-backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 40;
-        background: rgba(4, 10, 20, 0.6);
-      }
-
-      .docs-nav-open-lock { overflow: hidden; }
-      .doc-section[id], .doc-section [id] { scroll-margin-top: 64px; }
-    }
-
-    @media (max-width: 480px) {
-      .docs-shell .page { padding: 22px 14px 40px; }
-      .docs-pager { grid-template-columns: 1fr; }
-      .docs-pager .docs-pager-next, .docs-pager .docs-pager-prev { grid-column: 1; text-align: left; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .docs-sidebar { transition: none; }
+      .ndoc-pane .page { padding: 28px 0 28px; }
+      .ndoc-pane [id] { scroll-margin-top: 20px; }
+      .ndoc-mobile-toc { display: none; }
     }
   </style>
 </head>
 <body>
 
-<div class="docs-mobilebar">
-  <button class="docs-menu-btn" id="docs-menu-btn" type="button" aria-controls="docs-sidebar" aria-expanded="false"><span class="docs-burger" aria-hidden="true"></span>Menu</button>
-  <span class="docs-mobile-current" id="docs-mobile-current"></span>
-</div>
-<div class="docs-shell">
-  <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
-      <a class="docs-brand" href="/">NFT Data</a>
-      <nav aria-label="Documentation sections">
-        <div class="docs-nav-group">
-          <span class="docs-nav-group-title">API Docs</span>
-          <ul class="docs-nav-list">
-            <li><a href="#overview" data-target="overview">Overview</a></li>
-            <li><a href="#quick-start" data-target="quick-start">Quick start for AI agents</a></li>
-            <li><a href="#mcp-server" data-target="mcp-server">MCP Server</a></li>
-            <li><a href="#endpoint" data-target="endpoint">Endpoint</a></li>
-            <li><a href="#payment-x402" data-target="payment-x402">Payment: x402 v2</a></li>
-            <li><a href="#payment-mpp" data-target="payment-mpp">Payment: MPP evm/charge</a></li>
-            <li><a href="#request" data-target="request">Request</a></li>
-            <li><a href="#response-fields" data-target="response-fields">Response fields (200)</a></li>
-            <li><a href="#example-response" data-target="example-response">Example response (200)</a></li>
-            <li><a href="#error-responses" data-target="error-responses">Error responses</a></li>
-            <li><a href="#specifications" data-target="specifications">Specifications</a></li>
-          </ul>
-        </div>
-        <div class="docs-nav-group">
-          <a class="docs-nav-group-title" href="/docs/mcp">MCP Server</a>
-          <ul class="docs-nav-list">
-            <li><a href="/docs/mcp#overview">Overview</a></li>
-            <li><a href="/docs/mcp#what-is-mcp">What is MCP?</a></li>
-            <li><a href="/docs/mcp#setup">Requirements</a></li>
-            <li><a href="/docs/mcp#clients">Connect your AI client</a>
-              <ul class="docs-nav-sublist">
-                <li><a href="/docs/mcp#client-claude-desktop">Claude Desktop</a></li>
-                <li><a href="/docs/mcp#client-cursor">Cursor</a></li>
-                <li><a href="/docs/mcp#client-vscode">Visual Studio Code</a></li>
-                <li><a href="/docs/mcp#client-claude-code">Claude Code</a></li>
-                <li><a href="/docs/mcp#client-cline">Cline</a></li>
-                <li><a href="/docs/mcp#client-gemini-cli">Gemini CLI</a></li>
-                <li><a href="/docs/mcp#client-codex">OpenAI Codex</a></li>
-                <li><a href="/docs/mcp#client-zed">Zed</a></li>
-                <li><a href="/docs/mcp#client-other">Other MCP clients</a></li>
-              </ul>
-            </li>
-            <li><a href="/docs/mcp#inspector">Test with MCP Inspector</a></li>
-            <li><a href="/docs/mcp#first-query">Your first query</a></li>
-            <li><a href="/docs/mcp#configuration">Configuration</a></li>
-            <li><a href="/docs/mcp#data">Available data</a></li>
-            <li><a href="/docs/mcp#example">Example: Azuki</a></li>
-            <li><a href="/docs/mcp#payment">Payments: x402 and MPP</a></li>
-            <li><a href="/docs/mcp#security">Security</a></li>
-            <li><a href="/docs/mcp#behavior">Behavior</a></li>
-            <li><a href="/docs/mcp#troubleshooting">Troubleshooting</a></li>
-            <li><a href="/docs/mcp#source">Run from source (optional)</a></li>
-            <li><a href="/docs/mcp#links">Links</a></li>
-          </ul>
-        </div>
-      </nav>
-    </aside>
-  <div class="docs-backdrop" id="docs-backdrop"></div>
+<div class="ndoc-root">
+    <header class="ndoc-top">
+      <div class="ndoc-top-inner">
+        <a class="ndoc-brand" href="/"><img src="/favicon.svg" width="24" height="24" alt=""><span class="ndoc-brand-name">NFT Data</span><span class="ndoc-brand-tag">Docs</span></a>
+        <nav class="ndoc-nav" aria-label="Documentation">
+          <a href="/docs" class="is-active" aria-current="page">API Docs</a>
+          <a href="/docs/mcp">MCP Server</a>
+          <a href="https://github.com/Nomad07/nft-data" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+          <a href="/">Home</a>
+        </nav>
+      </div>
+    </header>
+    <div class="ndoc-shell">
+      <aside class="ndoc-side" aria-label="Page navigation">
+        <div class="ndoc-side-label">On this page</div>
+        <ul class="ndoc-list">
+          <li><a class="ndoc-side-link" href="#overview">Overview</a></li>
+          <li><a class="ndoc-side-link" href="#quick-start">Quick start for AI agents</a></li>
+          <li><a class="ndoc-side-link" href="#endpoint">Endpoint</a></li>
+          <li><a class="ndoc-side-link" href="#payment-x402">Payment: x402 v2</a></li>
+          <li><a class="ndoc-side-link" href="#payment-mpp">Payment: MPP evm/charge</a></li>
+          <li><a class="ndoc-side-link" href="#request">Request</a></li>
+          <li><a class="ndoc-side-link" href="#response-fields">Response fields (200)</a></li>
+          <li><a class="ndoc-side-link" href="#example-response">Example response (200)</a></li>
+          <li><a class="ndoc-side-link" href="#error-responses">Error responses</a></li>
+          <li><a class="ndoc-side-link" href="#specifications">Specifications</a></li>
+        </ul>
+      </aside>
+      <div class="ndoc-pane" id="ndoc-pane" tabindex="0">
+        <details class="ndoc-mobile-toc">
+          <summary><span class="ndoc-toc-label"><span>On this page: </span><b id="ndoc-toc-current" style="font-weight:600">Overview</b></span><span class="ndoc-chevron" aria-hidden="true"></span></summary>
+          <div class="ndoc-mobile-body">
+            <ul class="ndoc-list">
+              <li><a class="ndoc-side-link" href="#overview">Overview</a></li>
+              <li><a class="ndoc-side-link" href="#quick-start">Quick start for AI agents</a></li>
+              <li><a class="ndoc-side-link" href="#endpoint">Endpoint</a></li>
+              <li><a class="ndoc-side-link" href="#payment-x402">Payment: x402 v2</a></li>
+              <li><a class="ndoc-side-link" href="#payment-mpp">Payment: MPP evm/charge</a></li>
+              <li><a class="ndoc-side-link" href="#request">Request</a></li>
+              <li><a class="ndoc-side-link" href="#response-fields">Response fields (200)</a></li>
+              <li><a class="ndoc-side-link" href="#example-response">Example response (200)</a></li>
+              <li><a class="ndoc-side-link" href="#error-responses">Error responses</a></li>
+              <li><a class="ndoc-side-link" href="#specifications">Specifications</a></li>
+            </ul>
+          </div>
+        </details>
 
 <main class="page">
 
@@ -1293,7 +1273,6 @@ Authorization: Payment &lt;mpp evm credential&gt;</pre>
   </section>
 
 </main>
-</div>
 
 <footer>
   <div class="footer-top-row">
@@ -1312,119 +1291,104 @@ Authorization: Payment &lt;mpp evm credential&gt;</pre>
   </nav>
   <p class="footer-copy">&copy; <span id="copyright-year">2026</span> NFT Data. All rights reserved.</p>
 </footer>
+      </div>
+    </div>
+  </div>
+
+
 <script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script>
 
 <script>
 (function () {
   'use strict';
-  var shell = document.querySelector('.docs-shell');
-  if (!shell) return;
-  var main = shell.querySelector('main.page');
-  var sections = Array.prototype.slice.call(main.querySelectorAll(':scope > section.doc-section'));
-  if (!sections.length) return;
-  var header = main.querySelector(':scope > .doc-header');
-  var links = Array.prototype.slice.call(document.querySelectorAll('.docs-sidebar a[data-target]'));
-  var menuBtn = document.getElementById('docs-menu-btn');
-  var backdrop = document.getElementById('docs-backdrop');
-  var current = document.getElementById('docs-mobile-current');
-  var root = document.documentElement;
-  var pager = document.createElement('nav');
-  pager.className = 'docs-pager';
-  pager.setAttribute('aria-label', 'Documentation pages');
-  main.appendChild(pager);
+  var root = document.querySelector('.ndoc-root');
+  var pane = document.getElementById('ndoc-pane');
+  if (!root || !pane) return;
+  var top = root.querySelector('.ndoc-top');
+  var toc = root.querySelector('.ndoc-mobile-toc');
+  var label = document.getElementById('ndoc-toc-current');
+  var links = Array.prototype.slice.call(root.querySelectorAll('a.ndoc-side-link'));
+  var desktopLinks = Array.prototype.slice.call(root.querySelectorAll('.ndoc-side a.ndoc-side-link'));
+  var targets = desktopLinks.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+    .filter(Boolean);
+  if (!targets.length) return;
+  var desktop = window.matchMedia('(min-width: 960px)');
+  var lockUntil = 0;
+  var ticking = false;
 
-  function titleOf(sec) {
-    var h = sec.querySelector('h2');
-    return h ? h.textContent.trim() : '';
+  function setTopHeight() {
+    root.style.setProperty('--ndoc-top-h', top.offsetHeight + 'px');
   }
 
-  function closeMenu() {
-    shell.classList.remove('docs-nav-open');
-    root.classList.remove('docs-nav-open-lock');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  function openMenu() {
-    shell.classList.add('docs-nav-open');
-    root.classList.add('docs-nav-open-lock');
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
-  }
-
-  function renderPager(index) {
-    pager.textContent = '';
-    function add(cls, label, sec) {
-      var a = document.createElement('a');
-      a.className = cls;
-      a.href = '#' + sec.id;
-      var small = document.createElement('small');
-      small.textContent = label;
-      a.appendChild(small);
-      a.appendChild(document.createTextNode(titleOf(sec)));
-      pager.appendChild(a);
+  function setActive(id) {
+    var text = '';
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('is-active', on);
+      if (on) { a.setAttribute('aria-current', 'location'); if (!text) text = a.textContent.trim(); }
+      else a.removeAttribute('aria-current');
+    });
+    if (label && text) label.textContent = text;
+    var side = root.querySelector('.ndoc-side');
+    var cur = side && side.querySelector('a.is-active');
+    if (cur && desktop.matches) {
+      var cr = cur.getBoundingClientRect();
+      var sr = side.getBoundingClientRect();
+      if (cr.top < sr.top + 8) side.scrollTop -= sr.top + 8 - cr.top;
+      else if (cr.bottom > sr.bottom - 8) side.scrollTop += cr.bottom - (sr.bottom - 8);
     }
-    if (index > 0) add('docs-pager-prev', 'Previous', sections[index - 1]);
-    if (index < sections.length - 1) add('docs-pager-next', 'Next', sections[index + 1]);
-    pager.hidden = !pager.firstChild;
   }
 
-  function show(hash, scroll) {
+  function compute() {
+    var line, atBottom;
+    if (desktop.matches) {
+      line = pane.getBoundingClientRect().top + 90;
+      atBottom = pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 4;
+    } else {
+      line = top.offsetHeight + (toc ? toc.offsetHeight : 0) + 40;
+      atBottom = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4;
+    }
+    var active = targets[0];
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].getBoundingClientRect().top <= line) active = targets[i]; else break;
+    }
+    if (atBottom && (pane.scrollHeight > pane.clientHeight || !desktop.matches)) active = targets[targets.length - 1];
+    setActive(active.id);
+  }
+
+  function onScroll() {
+    if (Date.now() < lockUntil || ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { ticking = false; compute(); });
+  }
+
+  function goToHash(hash, jump) {
     var id = '';
     try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (e) { id = ''; }
-    var target = id ? document.getElementById(id) : null;
-    var sec = target ? target.closest('section.doc-section') : null;
-    if (!sec || sections.indexOf(sec) === -1) { sec = sections[0]; target = null; }
-    var index = sections.indexOf(sec);
-
-    sections.forEach(function (s) { s.hidden = s !== sec; });
-    if (header) header.hidden = index !== 0;
-
-    var activeId = target && target !== sec ? target.id : '';
-    links.forEach(function (a) {
-      var t = a.getAttribute('data-target');
-      var on = a.hasAttribute('data-sub') ? t === activeId : t === sec.id;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    });
-
-    if (current) current.textContent = titleOf(sec);
-
-    var sb = document.getElementById('docs-sidebar');
-    var act = sb ? sb.querySelectorAll('a.is-active') : [];
-    if (act.length) {
-      var ar = act[act.length - 1].getBoundingClientRect();
-      var sr = sb.getBoundingClientRect();
-      if (ar.top < sr.top + 8) sb.scrollTop -= sr.top + 8 - ar.top;
-      else if (ar.bottom > sr.bottom - 8) sb.scrollTop += ar.bottom - (sr.bottom - 8);
-    }
-    renderPager(index);
-    closeMenu();
-
-    if (scroll) {
-      if (target && target !== sec) target.scrollIntoView();
-      else window.scrollTo(0, 0);
-    }
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    if (jump) el.scrollIntoView();
+    if (targets.indexOf(el) !== -1) { setActive(id); lockUntil = Date.now() + 700; }
+    else window.setTimeout(compute, 120);
   }
 
-  window.addEventListener('hashchange', function () { show(window.location.hash, true); });
-  show(window.location.hash, !!window.location.hash);
-  // Direct links: re-apply once layout has settled so the target is in view.
-  window.addEventListener('load', function () {
-    if (window.location.hash) show(window.location.hash, true);
-  });
+  pane.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { setTopHeight(); compute(); });
+  window.addEventListener('hashchange', function () { goToHash(window.location.hash, false); });
 
-  if (menuBtn) {
-    menuBtn.addEventListener('click', function () {
-      if (shell.classList.contains('docs-nav-open')) closeMenu(); else openMenu();
+  if (toc) {
+    toc.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a.ndoc-side-link')) toc.open = false;
     });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toc.open = false; });
   }
-  if (backdrop) backdrop.addEventListener('click', closeMenu);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeMenu();
-  });
-  var mq = window.matchMedia ? window.matchMedia('(min-width: 901px)') : null;
-  if (mq) {
-    var onChange = function (e) { if (e.matches) closeMenu(); };
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
+
+  setTopHeight();
+  compute();
+  if (window.location.hash) {
+    goToHash(window.location.hash, true);
+    window.addEventListener('load', function () { goToHash(window.location.hash, true); });
   }
 })();
 </script>
