@@ -2,13 +2,23 @@
 
 # NFT Data
 
-NFT Data is a pay-per-request multichain API for AI agents and developer tools, providing structured market data for OpenSea collections across 30 networks. Send a collection slug and get floor price, 24h/7d/30d/lifetime sales and volume, total supply, unique owners, contract addresses and creation date. Data is sourced from OpenSea API v2, with currencies reported as provided by the source (ETH, USDC, etc.).
+NFT Data provides structured OpenSea collection and market data across 30 blockchain networks through a multichain platform for AI agents and developer tools. Explore collection data for free on our website, or access it through our pay-per-request API and MCP server.
 
-Each successful non-cached request costs $0.002, payable in USDC using x402 v2 (Base Mainnet or Solana Mainnet) or MPP evm/charge (Base Mainnet). No API keys or subscriptions required. NFT Data is also available through a free website and an MCP server for AI agents.
+Send a collection slug and get floor price, 24h/7d/30d/lifetime sales and volume, total supply, unique owners, contract addresses and creation date. Data is sourced from OpenSea API v2, with currencies reported as provided by the source (ETH, USDC, etc.).
+
+## Free website vs. paid API and MCP server
+
+| | Website | Paid API | MCP server |
+|---|---|---|---|
+| Purpose | Explore collection data in the browser | Programmatic access for AI agents and developer tools | Use NFT Data from MCP-compatible AI clients |
+| Cost | Free | $0.002 in USDC per successful non-cached request | $0.002 in USDC per successful non-cached request |
+| Payment | None | x402 v2 (Base Mainnet or Solana Mainnet) or MPP `evm/charge` (Base Mainnet) | x402 v2 (default) or MPP, on Base Mainnet only |
+| Access | [nftdata.app](https://www.nftdata.app/) | `POST https://www.nftdata.app/api/get-collection-data` | `npx -y nftdata-mcp` |
+| Requirements | A web browser | A client that can pay with x402 or MPP; no API keys or subscriptions | Node.js 20 or newer and a dedicated wallet (`EVM_PRIVATE_KEY`) funded with USDC on Base Mainnet |
 
 **Website**
 
-Explore NFT collections and market data for free at [nftdata.app](https://www.nftdata.app/).
+Explore NFT collections and market data for free at [nftdata.app](https://www.nftdata.app/). Exploring collections on the website needs no wallet and no payment.
 
 **Paid API**
 
@@ -16,14 +26,18 @@ Access the same data programmatically:
 
 `POST https://www.nftdata.app/api/get-collection-data`
 
-Each successful request costs $0.002 in USDC.
+Each successful non-cached request costs $0.002 in USDC. No API keys or subscriptions required.
 
 - x402 v2 on Base and Solana mainnet
 - MPP (`evm/charge`) on Base mainnet
 
 **MCP Server**
 
-The [NFT Data MCP server](https://github.com/Nomad07/nftdata-mcp) provides an MCP interface to NFT Data through the `get_collection_data` tool. It supports x402 and MPP payments on Base mainnet at $0.002 per successful call.
+The [NFT Data MCP server](https://github.com/Nomad07/nftdata-mcp) provides an MCP interface to NFT Data through the `get_collection_data` tool. It supports x402 and MPP payments on Base mainnet at $0.002 per successful call. See [MCP Server](#mcp-server) below.
+
+**Multichain coverage**
+
+NFT Data covers collections across 30 blockchain networks through its OpenSea integration, including Ethereum, Base, Ink, Arc, HyperEVM, Robinhood Chain, Ronin, ApeChain and Solana (see [Verified Production Collections](#verified-production-collections)). The network where a collection lives (the data network) is independent of the network used to pay for a request (the payment network): for example, querying a Solana collection through the MCP server is still paid on Base mainnet.
 
 ---
 
@@ -83,7 +97,27 @@ The MCP server exposes the `get_collection_data` tool, which calls the NFT Data 
 - A dedicated EVM wallet funded with USDC on Base mainnet. Do not use a primary wallet.
 - Set the `EVM_PRIVATE_KEY` environment variable to the private key of that dedicated wallet.
 
-Installing the MCP server is optional. The NFT Data API remains directly accessible without it.
+Installing the MCP server is optional. The NFT Data API remains directly accessible without it. The command always runs the latest published version of `nftdata-mcp`; no version is pinned.
+
+The server communicates over stdio and is started by your MCP client. To connect it, give your client the command `npx` with the arguments `-y nftdata-mcp` and pass `EVM_PRIVATE_KEY` in the server's environment. For example, in a client that uses an `mcpServers` JSON configuration:
+
+```json
+{
+  "mcpServers": {
+    "nftdata": {
+      "command": "npx",
+      "args": ["-y", "nftdata-mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "YOUR_EVM_PRIVATE_KEY"
+      }
+    }
+  }
+}
+```
+
+x402 v2 is used by default. To pay with MPP instead, also set `NFTDATA_PAYMENT_PROTOCOL=mpp` in the server's environment. The protocol is chosen once at startup, with no fallback. Never commit the private key to a repository or share it in chat, and fund the wallet with only a small USDC balance.
+
+Step-by-step setup for Claude Desktop, Cursor, Visual Studio Code, Claude Code, Cline, Gemini CLI, OpenAI Codex and Zed, instructions for any other client that supports standard MCP stdio connections, a first-query walkthrough, testing with MCP Inspector, configuration options and troubleshooting are in the [MCP Server documentation](https://www.nftdata.app/docs/mcp) ([Markdown version](https://www.nftdata.app/docs/mcp.md)). Clients that only accept remote HTTP MCP URLs cannot connect to this server.
 
 - **GitHub:** [https://github.com/Nomad07/nftdata-mcp](https://github.com/Nomad07/nftdata-mcp)
 - **npm:** [https://www.npmjs.com/package/nftdata-mcp](https://www.npmjs.com/package/nftdata-mcp)
@@ -210,7 +244,7 @@ Currency values (`floor_price_currency`, `*_volume_currency`) are returned direc
 
 ## Verified Production Collections
 
-The OpenSea API supports **30 networks**. The table below lists production-tested examples across a subset of those networks.
+The OpenSea API supports **30 blockchain networks**. The table below lists production-tested examples across a subset of those networks.
 
 | Network         | Slug                   | Contract                                       |
 |-----------------|------------------------|------------------------------------------------|
@@ -239,7 +273,7 @@ These examples have been tested in production and are not representative of all 
 
 ## Multichain Collection Examples
 
-NFT Data supports collection lookups across 30 networks. The following examples demonstrate collection discovery across five different networks.
+NFT Data supports collection lookups across 30 blockchain networks. The following examples demonstrate collection discovery across five different networks.
 
 | Network   | Collection                | Explore                                                                 |
 |-----------|---------------------------|-------------------------------------------------------------------------|
@@ -290,8 +324,8 @@ Responses are cached **in-memory for 60 seconds** per worker instance. The API r
 
 | Variable          | Required | Description                                                                                    |
 |-------------------|----------|------------------------------------------------------------------------------------------------|
-| `OPENSEA_API_KEY` | Yes      | OpenSea API v2 key. Used server-side only; never exposed to callers.                           |
-| `MPP_SECRET_KEY`  | Yes (paid endpoint) | Secret key (at least 32 bytes) used by the MPP payment flow of `/api/get-collection-data` to bind payment challenges to their contents. The MPP library throws "Missing secret key" if it is not set. |
+| `OPENSEA_API_KEY` | Yes      | OpenSea API v2 key. Used server-side only by `/api/get-collection-data` and `/api/collect`; never exposed to callers. |
+| `MPP_SECRET_KEY`  | Yes (for `/api/get-collection-data`, with x402 and MPP alike) | Secret key (at least 32 bytes; for example, generate one with `openssl rand -base64 32`) used by the MPP payment flow to bind payment challenges to their contents. `/api/get-collection-data` creates its MPP handler when it starts, and the MPP library throws "Missing secret key" if the variable is not set, so the paid endpoint does not start without it, even for requests paid with x402. Not read by the free website endpoints (`/api/collect`, `/api/analyze`). |
 | `TOOL_ENDPOINT`   | No       | Override the manifest endpoint URL. Defaults to `https://www.nftdata.app/api/get-collection-data`. |
 
 ---
@@ -325,7 +359,9 @@ test/
   payment-routing.test.ts  # Payment routing tests (run with npm test)
 public/
   index.html               # Static website frontend
-  docs/                    # API documentation pages (index.html, mcp/index.html)
+  docs/                    # Documentation pages (index.html for the API, mcp/index.html for the MCP server)
+    mcp.md                 # Markdown version of the MCP server documentation
+  llms.txt                 # Machine-readable overview of NFT Data for LLMs and agents
   openapi.json             # OpenAPI 3.1 discovery document for API clients, agents and registries
   .well-known/             # x402, farcaster.json and x402gle-challenge.json discovery files
   nftdata-banner.png       # README banner
@@ -352,7 +388,7 @@ npm install
 
 # Set environment variables
 cp env.example .env
-# Edit .env and add your OPENSEA_API_KEY
+# Edit .env and add your OPENSEA_API_KEY and MPP_SECRET_KEY
 
 # Run locally
 npm run dev          # vercel dev — serves API routes and static files
@@ -372,7 +408,9 @@ npm run validate-manifest
 ## Links and Discovery
 
 - [API Documentation](https://www.nftdata.app/docs)
+- [MCP Server Documentation](https://www.nftdata.app/docs/mcp) ([Markdown version](https://www.nftdata.app/docs/mcp.md))
 - [OpenAPI Specification](https://www.nftdata.app/openapi.json)
+- [llms.txt](https://www.nftdata.app/llms.txt)
 
 ---
 

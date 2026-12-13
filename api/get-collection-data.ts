@@ -184,7 +184,10 @@ function getInitPromise(): Promise<void> {
 
 // Read MPP_SECRET_KEY from environment. Must be set in Vercel project settings
 // (Production, Preview, and Development environments). At least 32 bytes.
-// Without it challenges use random IDs (insecure for stateless verification).
+// It is used to bind MPP payment challenges to their contents for stateless
+// verification. Mppx.create() below throws ("Missing secret key") when it is unset
+// and rejects keys shorter than 32 bytes, so this module fails to load without a
+// valid key; that applies to x402 requests served by this endpoint as well.
 const MPP_SECRET_KEY = process.env.MPP_SECRET_KEY;
 
 const mppx = Mppx.create({
