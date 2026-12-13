@@ -6,7 +6,7 @@ NFT Data provides structured OpenSea collection and market data across 30 blockc
 
 Send a collection slug and get floor price, 24h/7d/30d/lifetime sales and volume, total supply, unique owners, contract addresses and creation date. Data is sourced from OpenSea API v2, with currencies reported as provided by the source (ETH, USDC, etc.).
 
-## Free website vs. paid API and MCP server
+## Access options: Free website, Paid API, MCP server
 
 | | Website | Paid API | MCP server |
 |---|---|---|---|
